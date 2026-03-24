@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OHS Lead System — Annex A</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #06080d;
+  --surface: rgba(14, 20, 35, 0.65);
+  --surface-border: rgba(100, 180, 255, 0.08);
+  --text: #e4eaf5;
+  --text-dim: #7a8ba8;
+  --accent: #3b8bff;
+  --accent-glow: rgba(59, 139, 255, 0.35);
+  --track-a: #00d4aa;
+  --track-b: #a855f7;
+  --warning: #f59e0b;
+  --success: #10b981;
+  --card-radius: 20px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Three.js Canvas */
+#bg-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Scroll container */
+.scroll-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Sections */
+section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 60px;
+  position: relative;
+}
+
+/* Glass Card */
+.glass {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--card-radius);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.glass::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(100,180,255,0.2), transparent);
+}
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  flex-direction: column;
+  text-align: center;
+  gap: 30px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-radius: 100px;
+  background: rgba(59,139,255,0.08);
+  border: 1px solid rgba(59,139,255,0.15);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.3s forwards;
+}
+
+.hero-badge .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 var(--accent-glow); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 6px transparent; }
+}
+
+.hero h1 {
+  font-size: clamp(48px, 7vw, 96px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -3px;
+  background: linear-gradient(135deg, #ffffff 0%, #a0c4ff 40%, #3b8bff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  opacity: 0;
+  animation: fadeUp 1s 0.5s forwards;
+}
+
+.hero-sub {
+  font-size: 20px;
+  color: var(--text-dim);
+  font-weight: 300;
+  max-width: 600px;
+  line-height: 1.6;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.8s forwards;
+}
+
+.hero-meta {
+  display: flex;
+  gap: 40px;
+  margin-top: 20px;
+  opacity: 0;
+  animation: fadeUp 0.8s 1s forwards;
+}
+
+.hero-meta .stat {
+  text-align: center;
+}
+
+.hero-meta .stat-val {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.hero-meta .stat-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeUp 0.8s 1.4s forwards;
+}
+
+.scroll-cue span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+}
+
+.scroll-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  animation: scroll-pulse 2s infinite;
+}
+
+@keyframes scroll-pulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.5); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── SECTION HEADERS ─── */
+.section-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  line-height: 1.15;
+  margin-bottom: 20px;
+}
+
+.section-desc {
+  font-size: 17px;
+  color: var(--text-dim);
+  line-height: 1.7;
+  max-width: 580px;
+}
+
+/* ─── FUNNEL FLOW ─── */
+.funnel-section {
+  flex-direction: column;
+  gap: 60px;
+  padding: 120px 60px;
+}
+
+.funnel-pipeline {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  max-width: 1200px;
+  overflow-x: auto;
+  padding: 20px 0;
+}
+
+.funnel-node {
+  flex-shrink: 0;
+  text-align: center;
+  position: relative;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.funnel-node.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.node-icon {
+  width: 72px; height: 72px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  font-size: 28px;
+  position: relative;
+  border: 1px solid rgba(100,180,255,0.12);
+  background: rgba(14, 20, 35, 0.8);
+  backdrop-filter: blur(10px);
+}
+
+.node-icon::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(59,139,255,0.2), transparent);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.funnel-node:hover .node-icon::after { opacity: 1; }
+
+.node-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.node-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.funnel-arrow {
+  flex-shrink: 0;
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), rgba(59,139,255,0.15));
+  position: relative;
+  margin: 0 4px;
+  margin-bottom: 30px;
+  opacity: 0;
+  transition: opacity 0.6s 0.3s;
+}
+
+.funnel-arrow.visible { opacity: 1; }
+
+.funnel-arrow::after {
+  content: '';
+  position: absolute;
+  right: -4px; top: -4px;
+  width: 10px; height: 10px;
+  border-right: 2px solid var(--accent);
+  border-top: 2px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+/* ─── STAGE CARDS ─── */
+.stage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  max-width: 1100px;
+  width: 100%;
+}
+
+.stage-section {
+  flex-direction: column;
+  gap: 50px;
+  padding: 120px 60px;
+}
+
+.form-preview {
+  background: rgba(10, 15, 28, 0.6);
+  border: 1px solid rgba(100,180,255,0.06);
+  border-radius: 14px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.form-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  transition: background 0.2s;
+}
+
+.form-field:hover {
+  background: rgba(59,139,255,0.04);
+}
+
+.field-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+
+.field-name {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.field-type {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ─── ROUTING / SPLIT ─── */
+.routing-section {
+  flex-direction: column;
+  gap: 50px;
+  padding: 120px 60px;
+}
+
+.split-visual {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  max-width: 1000px;
+  width: 100%;
+  position: relative;
+}
+
+.split-center {
+  width: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.split-diamond {
+  width: 56px; height: 56px;
+  background: rgba(14, 20, 35, 0.9);
+  border: 2px solid var(--accent);
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 30px var(--accent-glow);
+  position: relative;
+  z-index: 2;
+}
+
+.split-diamond span {
+  transform: rotate(-45deg);
+  font-size: 18px;
+}
+
+.split-line-top, .split-line-bottom {
+  width: 2px;
+  flex: 1;
+  min-height: 30px;
+}
+
+.split-line-top {
+  background: linear-gradient(to bottom, transparent, var(--accent));
+}
+
+.split-line-bottom {
+  display: none;
+}
+
+.track-card {
+  flex: 1;
+  padding: 36px;
+  border-radius: var(--card-radius);
+  position: relative;
+  overflow: hidden;
+}
+
+.track-a-card {
+  background: rgba(0, 212, 170, 0.04);
+  border: 1px solid rgba(0, 212, 170, 0.15);
+}
+
+.track-b-card {
+  background: rgba(168, 85, 247, 0.04);
+  border: 1px solid rgba(168, 85, 247, 0.15);
+}
+
+.track-badge {
+  display: inline-flex;
+  padding: 4px 14px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.track-a-card .track-badge {
+  background: rgba(0, 212, 170, 0.12);
+  color: var(--track-a);
+}
+
+.track-b-card .track-badge {
+  background: rgba(168, 85, 247, 0.12);
+  color: var(--track-b);
+}
+
+.track-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.track-condition {
+  font-size: 14px;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.track-fields {
+  list-style: none;
+}
+
+.track-fields li {
+  padding: 8px 0;
+  font-size: 14px;
+  color: var(--text);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.track-fields li::before {
+  content: '→';
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+/* Connector lines from center to cards */
+.split-connector {
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  width: 40px;
+  z-index: 1;
+}
+
+.split-connector.left {
+  right: 100%;
+  background: linear-gradient(90deg, var(--track-a), transparent);
+}
+
+.split-connector.right {
+  left: 100%;
+  background: linear-gradient(90deg, transparent, var(--track-b));
+}
+
+/* ─── WORKFLOW AUTOMATION ─── */
+.workflow-section {
+  flex-direction: column;
+  gap: 50px;
+  padding: 120px 60px;
+}
+
+.workflow-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: 800px;
+  width: 100%;
+  position: relative;
+}
+
+.workflow-timeline::before {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--accent), var(--track-a), var(--track-b), var(--success));
+}
+
+.wf-step {
+  display: flex;
+  gap: 28px;
+  padding: 24px 0;
+  position: relative;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wf-step.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.wf-dot {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 3px solid;
+  background: var(--bg);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  margin-top: 4px;
+  margin-left: 19px;
+}
+
+.wf-content {
+  flex: 1;
+}
+
+.wf-content h4 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.wf-content p {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+.wf-tag {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 8px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ─── EMAIL AUTOMATION ─── */
+.email-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 1100px;
+  width: 100%;
+}
+
+.email-card {
+  border-radius: var(--card-radius);
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.email-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.email-num {
+  font-size: 48px;
+  font-weight: 800;
+  opacity: 0.06;
+  position: absolute;
+  top: 16px; right: 24px;
+  line-height: 1;
+}
+
+.email-trigger {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--warning);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.email-card h4 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.email-card p {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+.email-timing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: rgba(59,139,255,0.06);
+  border: 1px solid rgba(59,139,255,0.1);
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* ─── DASHBOARD ─── */
+.dash-section {
+  flex-direction: column;
+  gap: 50px;
+  padding: 120px 60px;
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  max-width: 1100px;
+  width: 100%;
+  margin-bottom: 30px;
+}
+
+.dash-kpi {
+  padding: 28px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  position: relative;
+  overflow: hidden;
+}
+
+.dash-kpi-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.dash-kpi-value {
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.dash-kpi-change {
+  font-size: 13px;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.dash-kpi-change.up { color: var(--success); }
+.dash-kpi-change.down { color: #ef4444; }
+
+.dash-charts {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  max-width: 1100px;
+  width: 100%;
+}
+
+.dash-chart-card {
+  padding: 32px;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+}
+
+.dash-chart-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Funnel Chart */
+.funnel-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.funnel-bar {
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.3s;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+
+.funnel-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255,255,255,0.05), transparent);
+}
+
+.funnel-bar:hover {
+  transform: scaleX(1.02);
+  filter: brightness(1.15);
+}
+
+.funnel-bar span:last-child {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+/* Pie chart placeholder */
+.source-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.source-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.source-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.source-name {
+  font-size: 14px;
+  flex: 1;
+}
+
+.source-pct {
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.source-bar-track {
+  width: 80px;
+  height: 4px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.source-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ─── DELIVERABLES ─── */
+.deliver-section {
+  flex-direction: column;
+  gap: 50px;
+  padding: 120px 60px;
+}
+
+.deliver-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 1000px;
+  width: 100%;
+}
+
+.deliver-item {
+  padding: 28px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  transition: all 0.3s;
+}
+
+.deliver-item:hover {
+  border-color: rgba(59,139,255,0.2);
+  transform: translateY(-2px);
+}
+
+.deliver-check {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: rgba(16,185,129,0.1);
+  border: 1px solid rgba(16,185,129,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--success);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.deliver-text {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* ─── FOOTER ─── */
+.footer {
+  text-align: center;
+  padding: 60px;
+  border-top: 1px solid rgba(100,180,255,0.06);
+}
+
+.footer p {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* ─── ANIMATIONS (scroll-triggered) ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-40px);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal-right {
+  opacity: 0;
+  transform: translateX(40px);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-right.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ─── GATING ─── */
+.gate-box {
+  background: rgba(245, 158, 11, 0.04);
+  border: 1px solid rgba(245, 158, 11, 0.15);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+
+.gate-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--warning);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gate-rule {
+  font-size: 14px;
+  color: var(--text-dim);
+  padding: 6px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+
+/* Owner logic */
+.owner-logic {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.owner-step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(10,15,28,0.5);
+  border: 1px solid rgba(100,180,255,0.05);
+}
+
+.owner-num {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: rgba(59,139,255,0.1);
+  border: 1px solid rgba(59,139,255,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.owner-text {
+  font-size: 14px;
+}
+
+.owner-text strong {
+  color: var(--accent);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  section { padding: 80px 24px; }
+  .stage-grid, .email-grid, .deliver-grid { grid-template-columns: 1fr; }
+  .dash-grid { grid-template-columns: repeat(2, 1fr); }
+  .dash-charts { grid-template-columns: 1fr; }
+  .split-visual { flex-direction: column; align-items: center; }
+  .split-center { width: 100%; height: 60px; flex-direction: row; }
+  .split-line-top, .split-line-bottom { display: none; }
+  .funnel-pipeline { flex-wrap: wrap; justify-content: center; }
+  .hero-meta { flex-wrap: wrap; justify-content: center; }
+  .glass { padding: 28px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="scroll-content">
+
+  <!-- ═══ HERO ═══ -->
+  <section class="hero">
+    <div class="hero-badge"><span class="dot"></span> Version 5 · 24 March 2026</div>
+    <h1>OHS Lead<br>System</h1>
+    <p class="hero-sub">A structured HubSpot CRM funnel — from inbound capture to SQL conversion — engineered for minimal BD workload and maximum pipeline velocity.</p>
+    <div class="hero-meta">
+      <div class="stat"><div class="stat-val">6</div><div class="stat-label">Stages</div></div>
+      <div class="stat"><div class="stat-val">3</div><div class="stat-label">Automations</div></div>
+      <div class="stat"><div class="stat-val">A/B</div><div class="stat-label">Track Routing</div></div>
+      <div class="stat"><div class="stat-val">4</div><div class="stat-label">BD Round-Robin</div></div>
+    </div>
+    <div class="scroll-cue">
+      <span>Scroll to explore</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ═══ FUNNEL FLOW ═══ -->
+  <section class="funnel-section">
+    <div style="text-align:center;" class="reveal">
+      <div class="section-label">System Architecture</div>
+      <div class="section-title">End-to-End Funnel Flow</div>
+      <p class="section-desc" style="margin:0 auto;">Every lead follows a structured path — from first touch to booked meeting — with zero manual routing required.</p>
+    </div>
+    <div class="funnel-pipeline" id="funnel-pipe">
+      <div class="funnel-node" data-delay="0"><div class="node-icon">🌐</div><div class="node-label">Landing Page</div><div class="node-sub">Entry Point</div></div>
+      <div class="funnel-arrow"></div>
+      <div class="funnel-node" data-delay="100"><div class="node-icon">📋</div><div class="node-label">Stage 1</div><div class="node-sub">MQL Capture</div></div>
+      <div class="funnel-arrow"></div>
+      <div class="funnel-node" data-delay="200"><div class="node-icon">⚡</div><div class="node-label">Routing</div><div class="node-sub">A / B Split</div></div>
+      <div class="funnel-arrow"></div>
+      <div class="funnel-node" data-delay="300"><div class="node-icon">🎯</div><div class="node-label">Stage 2</div><div class="node-sub">Qualification</div></div>
+      <div class="funnel-arrow"></div>
+      <div class="funnel-node" data-delay="400"><div class="node-icon">✨</div><div class="node-label">Conversion</div><div class="node-sub">Page + Video</div></div>
+      <div class="funnel-arrow"></div>
+      <div class="funnel-node" data-delay="500"><div class="node-icon">📅</div><div class="node-label">Booking</div><div class="node-sub">SQL Created</div></div>
+    </div>
+  </section>
+
+  <!-- ═══ STAGE 1 ═══ -->
+  <section class="stage-section">
+    <div style="text-align:center;" class="reveal">
+      <div class="section-label">Stage 1</div>
+      <div class="section-title">MQL Capture Form</div>
+      <p class="section-desc" style="margin:0 auto;">Initial lead intake with commercial gating. Only qualified leads advance to Stage 2.</p>
+    </div>
+    <div class="stage-grid">
+      <div class="glass reveal-left">
+        <h3 style="font-size:18px;font-weight:600;margin-bottom:20px;">📋 Form Fields</h3>
+        <div class="form-preview">
+          <div class="form-field"><div class="field-dot"></div><span class="field-name">Full Name</span><span class="field-type">text</span></div>
+          <div class="form-field"><div class="field-dot"></div><span class="field-name">Company Name</span><span class="field-type">text</span></div>
+          <div class="form-field"><div class="field-dot"></div><span class="field-name">Email</span><span class="field-type">email</span></div>
+          <div class="form-field"><div class="field-dot"></div><span class="field-name">Contact Number</span><span class="field-type">tel</span></div>
+          <div class="form-field"><div class="field-dot" style="background:var(--warning)"></div><span class="field-name">Workforce Size</span><span class="field-type">select</span></div>
+          <div class="form-field"><div class="field-dot"></div><span class="field-name">Workforce Type</span><span class="field-type">radio</span></div>
+          <div class="form-field"><div class="field-dot" style="background:var(--warning)"></div><span class="field-name">Screening Timeline</span><span class="field-type">select</span></div>
+          <div class="form-field"><div class="field-dot" style="background:var(--warning)"></div><span class="field-name">Est. Participation</span><span class="field-type">select</span></div>
+        </div>
+      </div>
+      <div class="reveal-right" style="display:flex;flex-direction:column;gap:20px;">
+        <div class="glass">
+          <h3 style="font-size:18px;font-weight:600;margin-bottom:16px;">👤 Owner Assignment</h3>
+          <div class="owner-logic">
+            <div class="owner-step"><div class="owner-num">1</div><div class="owner-text">If <strong>Contact Owner</strong> exists → retain</div></div>
+            <div class="owner-step"><div class="owner-num">2</div><div class="owner-text">Else if <strong>Company Owner</strong> exists → assign</div></div>
+            <div class="owner-step"><div class="owner-num">3</div><div class="owner-text">Else → <strong>Round-Robin</strong> (4 BDs)</div></div>
+          </div>
+        </div>
+        <div class="glass">
+          <div class="gate-box" style="margin-top:0;">
+            <div class="gate-title">⚠️ Commercial Gating</div>
+            <div class="gate-rule">Timeline ≥ 6–8 weeks</div>
+            <div class="gate-rule">Participation ≥ Min 30</div>
+            <p style="font-size:13px;color:var(--text-dim);margin-top:10px;">If not met → submission blocked. No progression to Stage 2.</p>
+          </div>
+        </div>
+        <div class="glass" style="padding:24px;">
+          <div style="font-size:13px;color:var(--text-dim);display:flex;align-items:center;gap:8px;">
+            <span style="font-size:16px;">🏷</span> Deal created at <strong style="color:var(--accent);margin-left:4px;">H1 (Interested)</strong>
+          </div>
+          <div style="font-size:13px;color:var(--text-dim);display:flex;align-items:center;gap:8px;margin-top:8px;">
+            <span style="font-size:16px;">📡</span> UTMs captured · Tagged IBL
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ROUTING ═══ -->
+  <section class="routing-section">
+    <div style="text-align:center;" class="reveal">
+      <div class="section-label">Routing Engine</div>
+      <div class="section-title">Track A / B Split Logic</div>
+      <p class="section-desc" style="margin:0 auto;">Workforce size determines the qualification path. Redirect is instant; email serves as recovery only.</p>
+    </div>
+    <div class="split-visual reveal">
+      <div class="track-card track-a-card">
+        <div class="track-badge">Track A</div>
+        <div class="track-title">Simplified Qualification</div>
+        <div class="track-condition">workforce_size &lt; 200</div>
+        <ul class="track-fields">
+          <li>Confirm workforce size</li>
+          <li>Timeline (same options)</li>
+          <li>Location</li>
+          <li>Participation</li>
+          <li>Prior screening (Yes/No)</li>
+        </ul>
+      </div>
+      <div class="split-center">
+        <div class="split-line-top"></div>
+        <div class="split-diamond"><span>⚡</span></div>
+        <div class="split-line-bottom"></div>
+      </div>
+      <div class="track-card track-b-card">
+        <div class="track-badge">Track B</div>
+        <div class="track-title">Structured Qualification</div>
+        <div class="track-condition">workforce_size ≥ 200</div>
+        <ul class="track-fields">
+          <li>Number of locations</li>
+          <li>Main location size</li>
+          <li>Workforce type</li>
+          <li>Multi-location requirement</li>
+          <li>Participation</li>
+          <li>Prior screening</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ EMAIL AUTOMATION ═══ -->
+  <section class="workflow-section">
+    <div style="text-align:center;" class="reveal">
+      <div class="section-label">Automation</div>
+      <div class="section-title">Email Workflow Sequence</div>
+      <p class="section-desc" style="margin:0 auto;">Three automated emails ensure no lead falls through the cracks — from recovery to conversion to confirmation.</p>
+    </div>
+    <div class="email-grid">
+      <div class="glass email-card reveal" style="transition-delay:0.1s;">
+        <div class="email-num">01</div>
+        <div class="email-trigger">⚡ Stage 1 Submitted</div>
+        <h4>Recovery Email</h4>
+        <p>Fallback access to Stage 2 if user drops off after redirect. Links to correct Track (A or B).</p>
+        <div class="email-timing">⏱ Immediate</div>
+      </div>
+      <div class="glass email-card reveal" style="transition-delay:0.2s;">
+        <div class="email-num">02</div>
+        <div class="email-trigger">⚡ Stage 2 Done · No Booking</div>
+        <h4>Conversion Push</h4>
+        <p>Drives booking with assigned BD link. Sent only if meeting not yet booked.</p>
+        <div class="email-timing">⏱ 24h after Stage 2</div>
+      </div>
+      <div class="glass email-card reveal" style="transition-delay:0.3s;">
+        <div class="email-num">03</div>
+        <div class="email-trigger">⚡ Meeting Booked</div>
+        <h4>Booking Confirmation</h4>
+        <p>Confirms date/time and assigned BD contact details. Reduces no-shows.</p>
+        <div class="email-timing">⏱ Immediate</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ WORKFLOWS ═══ -->
+  <section class="workflow-section">
+    <div style="text-align:center;" class="reveal">
+      <div class="section-label">Workflows</div>
+      <div class="section-title">Core Workflow Map</div>
+      <p class="section-desc" style="margin:0 auto;">Nine interconnected workflows power the entire system — from submission to SQL.</p>
+    </div>
+    <div class="workflow-timeline">
+      <div class="wf-step"><div class="wf-dot" style="border-color:var(--accent);"></div><div class="wf-content"><h4>Stage 1 Submission Workflow</h4><p>Captures MQL, creates deal at H1, fires owner assignment logic.</p><div class="wf-tag" style="background:rgba(59,139,255,0.1);color:var(--accent);">trigger: form_submit</div></div></div>
+      <div class="wf-step"><div class="wf-dot" style="border-color:var(--accent);"></div><div class="wf-content"><h4>Owner Assignment</h4><p>Contact Owner → Company Owner → Round-Robin (4 BDs). Must complete before any email sends.</p><div class="wf-tag" style="background:rgba(59,139,255,0.1);color:var(--accent);">priority: critical</div></div></div>
+      <div class="wf-step"><div class="wf-dot" style="border-color:var(--track-a);"></div><div class="wf-content"><h4>Stage 1 → Stage 2 Routing</h4><p>Conditional redirect based on workforce size. Email fallback with dynamic Track A/B links.</p><div class="wf-tag" style="background:rgba(0,212,170,0.1);color:var(--track-a);">logic: workforce_size</div></div></div>
+      <div class="wf-step"><div class="wf-dot" style="border-color:var(--track-a);"></div><div class="wf-content"><h4>Stage 2 Completion Flag</h4><p>Sets "Stage 2 Completed = Yes" and redirects to Conversion Page.</p><div class="wf-tag" style="background:rgba(0,212,170,0.1);color:var(--track-a);">property: boolean</div></div></div>
+      <div class="wf-step"><div class="wf-dot" style="border-color:var(--track-b);"></div><div class="wf-content"><h4>Booking Flag (SQL Trigger)</h4><p>Meeting booked → Deal moves to H2 → SQL Qualified Date stamped → BD notified.</p><div class="wf-tag" style="background:rgba(168,85,247,0.1);color:var(--track-b);">stage: H2</div></div></div>
+      <div class="wf-step"><div class="wf-dot" style="border-color:var(--track-b);"></div><div class="wf-content"><h4>SQL Gatekeeper</h4><p>Only when meeting booked → H2. No intermediate pipeline stage between Stage 2 and booking.</p><div class="wf-tag" style="background:rgba(168,85,247,0.1);color:var(--track-b);">guard: strict</div></div></div>
+      <div class="wf-step"><div class="wf-dot" style="border-color:var(--warning);"></div><div class="wf-content"><h4>Post-Stage 2 Escalation</h4><p>No booking after 48 hours → internal notification to assigned BD for manual follow-up.</p><div class="wf-tag" style="background:rgba(245,158,11,0.1);color:var(--warning);">fallback: 48h</div></div></div>
+      <div class="wf-step"><div class="wf-dot" style="border-color:var(--success);"></div><div class="wf-content"><h4>UTM Tracking Validation</h4><p>Parameters persist from Stage 1 through Stage 2. Source attribution validated end-to-end.</p><div class="wf-tag" style="background:rgba(16,185,129,0.1);color:var(--success);">data: utm_*</div></div></div>
+      <div class="wf-step"><div class="wf-dot" style="border-color:var(--success);"></div><div class="wf-content"><h4>End-to-End Testing</h4><p>Full funnel test: form → routing → email → booking → H2. All paths validated.</p><div class="wf-tag" style="background:rgba(16,185,129,0.1);color:var(--success);">qa: complete</div></div></div>
+    </div>
+  </section>
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <section class="dash-section">
+    <div style="text-align:center;" class="reveal">
+      <div class="section-label">Reporting</div>
+      <div class="section-title">Pipeline Dashboard</div>
+      <p class="section-desc" style="margin:0 auto;">Real-time visibility into funnel performance, conversion rates, and BD pipeline health.</p>
+    </div>
+    <div class="dash-grid reveal">
+      <div class="dash-kpi">
+        <div class="dash-kpi-label">Total MQLs</div>
+        <div class="dash-kpi-value" style="color:var(--accent);">1,247</div>
+        <div class="dash-kpi-change up">↑ 18% vs last month</div>
+      </div>
+      <div class="dash-kpi">
+        <div class="dash-kpi-label">SQLs Created</div>
+        <div class="dash-kpi-value" style="color:var(--success);">342</div>
+        <div class="dash-kpi-change up">↑ 24% vs last month</div>
+      </div>
+      <div class="dash-kpi">
+        <div class="dash-kpi-label">Conversion Rate</div>
+        <div class="dash-kpi-value" style="color:var(--track-a);">27.4%</div>
+        <div class="dash-kpi-change up">↑ 3.2pp improvement</div>
+      </div>
+      <div class="dash-kpi">
+        <div class="dash-kpi-label">Avg. Time to SQL</div>
+        <div class="dash-kpi-value" style="color:var(--track-b);">2.1d</div>
+        <div class="dash-kpi-change up">↓ 0.8d faster</div>
+      </div>
+    </div>
+    <div class="dash-charts reveal">
+      <div class="dash-chart-card">
+        <div class="dash-chart-title">📊 MQL → SQL Funnel (Drop-Off Visibility)</div>
+        <div class="funnel-chart">
+          <div class="funnel-bar" style="width:100%;background:linear-gradient(90deg,rgba(59,139,255,0.3),rgba(59,139,255,0.15));"><span>Landing Page Visits</span><span>4,821</span></div>
+          <div class="funnel-bar" style="width:82%;background:linear-gradient(90deg,rgba(59,139,255,0.35),rgba(59,139,255,0.18));"><span>Stage 1 Submissions</span><span>1,247</span></div>
+          <div class="funnel-bar" style="width:60%;background:linear-gradient(90deg,rgba(0,212,170,0.3),rgba(0,212,170,0.15));"><span>Stage 2 Completed</span><span>748</span></div>
+          <div class="funnel-bar" style="width:42%;background:linear-gradient(90deg,rgba(168,85,247,0.3),rgba(168,85,247,0.15));"><span>Conversion Page Viewed</span><span>512</span></div>
+          <div class="funnel-bar" style="width:28%;background:linear-gradient(90deg,rgba(16,185,129,0.35),rgba(16,185,129,0.15));"><span>Meetings Booked (SQL)</span><span>342</span></div>
+        </div>
+      </div>
+      <div class="dash-chart-card">
+        <div class="dash-chart-title">🌐 Source Attribution</div>
+        <div class="source-list">
+          <div class="source-item"><div class="source-dot" style="background:var(--accent);"></div><span class="source-name">Google Ads</span><div class="source-bar-track"><div class="source-bar-fill" style="width:42%;background:var(--accent);"></div></div><span class="source-pct">42%</span></div>
+          <div class="source-item"><div class="source-dot" style="background:var(--track-a);"></div><span class="source-name">Organic</span><div class="source-bar-track"><div class="source-bar-fill" style="width:28%;background:var(--track-a);"></div></div><span class="source-pct">28%</span></div>
+          <div class="source-item"><div class="source-dot" style="background:var(--track-b);"></div><span class="source-name">LinkedIn</span><div class="source-bar-track"><div class="source-bar-fill" style="width:18%;background:var(--track-b);"></div></div><span class="source-pct">18%</span></div>
+          <div class="source-item"><div class="source-dot" style="background:var(--warning);"></div><span class="source-name">Referral</span><div class="source-bar-track"><div class="source-bar-fill" style="width:12%;background:var(--warning);"></div></div><span class="source-pct">12%</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ DELIVERABLES ═══ -->
+  <section class="deliver-section">
+    <div style="text-align:center;" class="reveal">
+      <div class="section-label">Deliverables</div>
+      <div class="section-title">Project Scope Checklist</div>
+    </div>
+    <div class="deliver-grid">
+      <div class="deliver-item reveal"><div class="deliver-check">✓</div><div class="deliver-text">Forms built (Stage 1 + A/B Stage 2)</div></div>
+      <div class="deliver-item reveal"><div class="deliver-check">✓</div><div class="deliver-text">Routing logic implemented</div></div>
+      <div class="deliver-item reveal"><div class="deliver-check">✓</div><div class="deliver-text">Workflow structure documented</div></div>
+      <div class="deliver-item reveal"><div class="deliver-check">✓</div><div class="deliver-text">Booking → H2 pipeline working</div></div>
+      <div class="deliver-item reveal"><div class="deliver-check">✓</div><div class="deliver-text">UTM tracking validated</div></div>
+      <div class="deliver-item reveal"><div class="deliver-check">✓</div><div class="deliver-text">Dashboard created</div></div>
+      <div class="deliver-item reveal"><div class="deliver-check">✓</div><div class="deliver-text">Email automations active</div></div>
+      <div class="deliver-item reveal"><div class="deliver-check">✓</div><div class="deliver-text">End-to-end testing completed</div></div>
+      <div class="deliver-item reveal"><div class="deliver-check">✓</div><div class="deliver-text">Owner assignment logic live</div></div>
+    </div>
+  </section>
+
+  <div class="footer">
+    <p>OHS Lead System · Annex A · Version 5 · 24 March 2026</p>
+  </div>
+</div>
+
+<script>
+// ─── THREE.JS 3D BACKGROUND ───
+const canvas = document.getElementById('bg-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.z = 50;
+
+// Particle System — Funnel Shape
+const particleCount = 2000;
+const positions = new Float32Array(particleCount * 3);
+const colors = new Float32Array(particleCount * 3);
+const sizes = new Float32Array(particleCount);
+const velocities = [];
+const basePositions = [];
+
+for (let i = 0; i < particleCount; i++) {
+  const t = Math.random();
+  const angle = Math.random() * Math.PI * 2;
+  const radius = 5 + t * 30;
+  const y = (t - 0.5) * 60;
+
+  const x = Math.cos(angle) * radius;
+  const z = Math.sin(angle) * radius;
+
+  positions[i * 3] = x;
+  positions[i * 3 + 1] = y;
+  positions[i * 3 + 2] = z;
+
+  basePositions.push({ x, y, z, angle, radius, t });
+
+  // Color gradient: blue → teal → purple
+  const colorMix = t;
+  if (colorMix < 0.5) {
+    colors[i * 3] = 0.23 + colorMix * 0.1;
+    colors[i * 3 + 1] = 0.55 + colorMix * 0.5;
+    colors[i * 3 + 2] = 1.0;
+  } else {
+    colors[i * 3] = 0.4 + (colorMix - 0.5) * 0.8;
+    colors[i * 3 + 1] = 0.33 + (0.5 - (colorMix - 0.5)) * 0.6;
+    colors[i * 3 + 2] = 0.97;
+  }
+
+  sizes[i] = 0.5 + Math.random() * 1.5;
+  velocities.push(0.002 + Math.random() * 0.008);
+}
+
+const particleGeo = new THREE.BufferGeometry();
+particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+particleGeo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+const particleMat = new THREE.ShaderMaterial({
+  vertexShader: `
+    attribute float size;
+    attribute vec3 color;
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+      vColor = color;
+      vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = size * (200.0 / -mvPosition.z);
+      gl_Position = projectionMatrix * mvPosition;
+      vAlpha = smoothstep(200.0, 10.0, -mvPosition.z);
+    }
+  `,
+  fragmentShader: `
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+      float d = length(gl_PointCoord - 0.5);
+      if (d > 0.5) discard;
+      float alpha = smoothstep(0.5, 0.1, d) * vAlpha * 0.55;
+      gl_FragColor = vec4(vColor, alpha);
+    }
+  `,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending
+});
+
+const particles = new THREE.Points(particleGeo, particleMat);
+scene.add(particles);
+
+// Connection Lines
+const lineCount = 120;
+const lineMat = new THREE.LineBasicMaterial({ color: 0x3b8bff, transparent: true, opacity: 0.04 });
+for (let i = 0; i < lineCount; i++) {
+  const idx1 = Math.floor(Math.random() * particleCount);
+  const idx2 = Math.floor(Math.random() * particleCount);
+  const lineGeo = new THREE.BufferGeometry();
+  const linePos = new Float32Array(6);
+  linePos[0] = positions[idx1 * 3];
+  linePos[1] = positions[idx1 * 3 + 1];
+  linePos[2] = positions[idx1 * 3 + 2];
+  linePos[3] = positions[idx2 * 3];
+  linePos[4] = positions[idx2 * 3 + 1];
+  linePos[5] = positions[idx2 * 3 + 2];
+  lineGeo.setAttribute('position', new THREE.BufferAttribute(linePos, 3));
+  scene.add(new THREE.Line(lineGeo, lineMat));
+}
+
+// Scroll tracking
+let scrollY = 0;
+let targetScrollY = 0;
+window.addEventListener('scroll', () => { targetScrollY = window.scrollY; });
+
+// Animation Loop
+function animate() {
+  requestAnimationFrame(animate);
+  scrollY += (targetScrollY - scrollY) * 0.05;
+
+  const scrollPct = scrollY / (document.body.scrollHeight - window.innerHeight);
+  const time = Date.now() * 0.0003;
+
+  // Rotate particles based on scroll
+  particles.rotation.y = time * 0.3 + scrollPct * Math.PI * 2;
+  particles.rotation.x = Math.sin(time * 0.2) * 0.1 + scrollPct * 0.5;
+
+  // Morph particle positions
+  const posArr = particleGeo.attributes.position.array;
+  for (let i = 0; i < particleCount; i++) {
+    const bp = basePositions[i];
+    const v = velocities[i];
+    const newAngle = bp.angle + time * v * 60;
+
+    // Funnel narrows as user scrolls
+    const funnelFactor = 1 - scrollPct * 0.6;
+    const r = bp.radius * funnelFactor;
+
+    posArr[i * 3] = Math.cos(newAngle) * r;
+    posArr[i * 3 + 2] = Math.sin(newAngle) * r;
+    posArr[i * 3 + 1] = bp.y + Math.sin(time + i * 0.01) * 1.5;
+  }
+  particleGeo.attributes.position.needsUpdate = true;
+
+  // Camera subtle movement
+  camera.position.x = Math.sin(time * 0.5) * 3;
+  camera.position.y = -scrollPct * 20 + Math.cos(time * 0.3) * 2;
+  camera.lookAt(0, -scrollPct * 10, 0);
+
+  renderer.render(scene, camera);
+}
+animate();
+
+// Resize
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ─── SCROLL REVEAL ───
+const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .funnel-node, .funnel-arrow, .wf-step');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const delay = entry.target.dataset.delay || 0;
+      setTimeout(() => {
+        entry.target.classList.add('visible');
+      }, delay);
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+revealElements.forEach(el => observer.observe(el));
+
+// Animate funnel bars on scroll
+const funnelBars = document.querySelectorAll('.funnel-bar');
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.transition = 'width 1s cubic-bezier(0.16, 1, 0.3, 1)';
+    }
+  });
+}, { threshold: 0.3 });
+
+funnelBars.forEach(bar => barObserver.observe(bar));
+
+// Animate KPI counters
+function animateCounter(el, target, suffix = '') {
+  let current = 0;
+  const increment = target / 60;
+  const timer = setInterval(() => {
+    current += increment;
+    if (current >= target) {
+      current = target;
+      clearInterval(timer);
+    }
+    if (target >= 100) {
+      el.textContent = Math.floor(current).toLocaleString() + suffix;
+    } else if (target >= 10) {
+      el.textContent = Math.floor(current) + suffix;
+    } else {
+      el.textContent = current.toFixed(1) + suffix;
+    }
+  }, 16);
+}
+
+const kpiValues = document.querySelectorAll('.dash-kpi-value');
+const kpiObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting && !entry.target.dataset.animated) {
+      entry.target.dataset.animated = 'true';
+      const text = entry.target.textContent;
+      if (text.includes(',')) {
+        const num = parseInt(text.replace(/,/g, ''));
+        animateCounter(entry.target, num);
+      } else if (text.includes('%')) {
+        animateCounter(entry.target, parseFloat(text), '%');
+      } else if (text.includes('d')) {
+        animateCounter(entry.target, parseFloat(text), 'd');
+      }
+    }
+  });
+}, { threshold: 0.5 });
+
+kpiValues.forEach(kpi => kpiObserver.observe(kpi));
+</script>
+</body>
+</html>
